@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# IURISPRUDENTIA — documentation index
+
+# Iurisprudentia
+
+Architecture and validation tools only. No legal service or execution authority.
+
+- [Record lifecycle](ARCHITECTURE.md)
+- [Handling untrusted content](THREAT_MODEL.md)
+- [Repository validation](validation-tooling.md)

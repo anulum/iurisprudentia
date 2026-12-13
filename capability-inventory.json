@@ -1,0 +1,12 @@
+{
+  "capabilities": [],
+  "claims": [],
+  "evidence_maturity": "architecture_only",
+  "lifecycle": "local_scaffold",
+  "qualified_owned_schema_ids": [],
+  "repository_name": "IURISPRUDENTIA",
+  "source_metadata": {
+    "path": "repository-domain.json",
+    "sha256": "1b1203750303e6b514950b67158590054f8449453b4f77652e9a4907c6bbc399"
+  }
+}

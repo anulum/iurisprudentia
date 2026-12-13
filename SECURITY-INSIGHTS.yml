@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# IURISPRUDENTIA — security reporting
+---
+header:
+  schema-version: '2.2.0'
+  last-updated: '2026-12-13'
+  last-reviewed: '2026-12-13'
+  comment: Local architecture and validation tools. No hosted repository or releases.
+project:
+  name: Iurisprudentia
+  homepage: https://anulum.li/
+  administrators:
+    - name: Miroslav Šotek
+      email: protoscience@anulum.li
+      primary: true
+  vulnerability-reporting:
+    accepts-vulnerability-reports: true
+    security-policy: SECURITY.md
+    comment: Send a minimal synthetic reproducer by private email.
+    contact:
+      name: Miroslav Šotek
+      email: protoscience@anulum.li
+      primary: true

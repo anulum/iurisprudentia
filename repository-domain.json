@@ -1,0 +1,31 @@
+{
+  "capabilities": [],
+  "claims": [],
+  "domain_runtime_dependencies": [],
+  "evidence_maturity": "architecture_only",
+  "lifecycle": "local_scaffold",
+  "owner_group": "AGENTIC-COORDINATION-ASSURANCE-AND-CONTINUITY-SYSTEMS",
+  "planned_owned_schema_ids": [
+    "iurisprudentia.matter_scope.v1",
+    "iurisprudentia.source_version.v1",
+    "iurisprudentia.authority_span.v1",
+    "iurisprudentia.interpretation_record.v1",
+    "iurisprudentia.clause_dependency.v1",
+    "iurisprudentia.review_disposition.v1",
+    "iurisprudentia.withdrawal_notice.v1"
+  ],
+  "qualified_owned_schema_ids": [],
+  "repository_name": "IURISPRUDENTIA",
+  "tooling_python": {
+    "actual_version": "3.13.16",
+    "design_baseline": "3.13",
+    "development_lock_sha256": "64d034a90830c48bc50f6270a90701a1236aae9e28f40e802efe987f2fec6c45",
+    "supported_range": ">=3.13.16,<3.14"
+  },
+  "validation_profile": {
+    "id": "gotm.enterprise-repository-tier0.local-scaffold",
+    "profile_sha256": "46c023fb128c6844e11ff0af16e9ce551c4dd336f6800cd620b7315cc6fe66bc",
+    "revision": "2026-12-10-v2",
+    "standard_sha256": "859a09e46c8c34812bd10d2ebcd48b6315c00b3a634cec1d023c7c38db3af0e4"
+  }
+}
