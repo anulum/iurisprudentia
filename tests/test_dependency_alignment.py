@@ -17,12 +17,13 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Iterator
-from importlib.metadata import distributions
+from importlib.metadata import distribution, distributions
 from pathlib import Path
 
 import pytest
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 from check_dependency_alignment import main, validate_dependency_alignment
 
@@ -256,6 +257,24 @@ def test_linked_checkout_and_linked_input_ancestor_refuse(candidate: Path, tmp_p
     assert "input_link_refused" in _codes(candidate)[1]
 
 
+def _packaging_metadata_path() -> str:
+    """Bind the disposable fixture to the installed version and the selected receipt."""
+    version = Version(distribution("packaging").version)
+    name = f"packaging-{version}.dist-info/METADATA"
+    assert name in RECEIPT["selection"]["installed_metadata_sha256"]
+    return name
+
+
+def test_packaging_fixture_selects_installed_bytes() -> None:
+    """Check the mutation target against the lock before using a disposable environment."""
+    name = _packaging_metadata_path()
+    original = distribution("packaging").locate_file(name).read_bytes()
+    assert (
+        hashlib.sha256(original).hexdigest()
+        == RECEIPT["selection"]["installed_metadata_sha256"][name]
+    )
+
+
 @pytest.mark.parametrize(
     "mutation,expected",
     [("missing", 3), ("changed", 2), ("directory", 2), ("linked", 2), ("long", 2)],
@@ -265,13 +284,13 @@ def test_actual_installed_metadata_changes_refuse(
 ) -> None:
     """Change only disposable copied metadata in a real separately installed environment."""
     site = isolated_environment / "lib/python3.15/site-packages"
-    name = "packaging-26.3.dist-info/METADATA"
+    name = _packaging_metadata_path()
     path = site / name
     original = path.read_bytes()
     path.unlink()
     try:
         if mutation == "changed":
-            path.write_bytes(original.replace(b"Version: 26.3", b"Version: 26.4"))
+            path.write_bytes(original + b"\nChanged fixture metadata\n")
         elif mutation == "directory":
             path.mkdir()
         elif mutation == "linked":
