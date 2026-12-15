@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-PROVENANCE_SHA256 = "658249aa5d6b4ecbf44fabdf7e9d9915e704475adc4a4dd9c8c0f4bcda5d3495"
+PROVENANCE_SHA256 = "f1568b177cc9401e38da65cd521da3269c5fd65f328c92ec4df028c6dea90eb7"
 HARDEN = "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
 REVIEW = "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec"
 ROLES = {
@@ -33,7 +33,7 @@ SCORECARD = (
     "docker://ghcr.io/ossf/scorecard-action@sha256:"
     "1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627"
 )
-UV_CHECKSUM = "2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f"
+UV_CHECKSUM = "5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91"
 MAX_BYTES = 262_144
 
 
@@ -46,7 +46,7 @@ BASE_OPERATIONS: list[tuple[str, str]] = [
     ("uses", "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d"),
     (
         "run",
-        "uv venv --python 3.13.16 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
+        "uv venv --python 3.15.2 .venv\nuv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt",
     ),
 ]
 
@@ -134,7 +134,7 @@ class WorkflowReport:
         """Return the named workflow-policy report without an execution verdict."""
         return {
             "gate": "workflow_policy",
-            "scope": "local_scaffold",
+            "scope": "public_repository",
             "status": {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code],
             "reasons": [{"path": x.path, "code": x.code} for x in self.reasons],
         }
@@ -151,8 +151,8 @@ def _action_valid(action: str, inputs: object) -> bool:
         return inputs == {"persist-credentials": False, "fetch-depth": 0}
     if action == SETUP_UV:
         return (
-            inputs.get("version") == "0.13.4"
-            and inputs.get("python-version") == "3.13.16"
+            inputs.get("version") == "0.13.8"
+            and inputs.get("python-version") == "3.15.2"
             and inputs.get("checksum") == UV_CHECKSUM
             and inputs.get("python-arch") == "x86_64"
             and inputs.get("cache-local-path") == ".tool-cache/uv-cache"
@@ -258,7 +258,7 @@ def check_job_policy(name: str, job: object, *, aggregate: bool) -> list[Workflo
         strategy = job["strategy"]
         if not isinstance(strategy, dict) or strategy.get("fail-fast") is not False:
             reasons.append(WorkflowIssue(name, "matrix_cancels_evidence"))
-        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.13.16"]}}:
+        if strategy != {"fail-fast": False, "matrix": {"python-version": ["3.15.2"]}}:
             reasons.append(WorkflowIssue(name, "matrix_not_selected"))
     steps = job.get("steps")
     if not isinstance(steps, list) or not steps or len(steps) > 20:

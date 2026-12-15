@@ -110,7 +110,7 @@ class SourceReport:
         """Return only the named local source-provenance gate and located reasons."""
         return {
             "gate": "source_provenance",
-            "scope": "local_scaffold",
+            "scope": "public_repository",
             "status": {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code],
             "reasons": [{"path": x.path, "code": x.code} for x in self.reasons],
         }

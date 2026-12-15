@@ -91,11 +91,12 @@ test-ci: .venv/bin/python
 
 .PHONY: development link-check editorial
 development:
+	test ! -L .venv
 	mkdir -p .tool-cache/{tmp,uv-cache,pre-commit,reports,devcontainer}
-	curl --fail --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 -o .tool-cache/devcontainer/uv.tar.gz https://github.com/astral-sh/uv/releases/download/0.13.4/uv-x86_64-unknown-linux-gnu.tar.gz
-	printf '%s  %s\n' 2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f .tool-cache/devcontainer/uv.tar.gz | sha256sum --check --strict
+	curl --fail --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 -o .tool-cache/devcontainer/uv.tar.gz https://github.com/astral-sh/uv/releases/download/0.13.8/uv-x86_64-unknown-linux-gnu.tar.gz
+	printf '%s  %s\n' 5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91 .tool-cache/devcontainer/uv.tar.gz | sha256sum --check --strict
 	tar -xzf .tool-cache/devcontainer/uv.tar.gz -C .tool-cache/devcontainer --strip-components=1 uv-x86_64-unknown-linux-gnu/uv
-	.tool-cache/devcontainer/uv venv --python 3.13.16 .venv
+	.tool-cache/devcontainer/uv venv --python 3.15.2 .venv
 	.tool-cache/devcontainer/uv pip sync --require-hashes --build-constraints requirements-dev.txt --python .venv/bin/python requirements-dev.txt
 	.tool-cache/devcontainer/uv venv --python 3.12.14 .tool-cache/python-rejection
 	.tool-cache/devcontainer/uv pip sync --require-hashes --python .tool-cache/python-rejection/bin/python requirements-rejection.txt

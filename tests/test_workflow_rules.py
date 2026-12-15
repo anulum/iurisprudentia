@@ -89,9 +89,9 @@ def test_job_object_and_trusted_workflow_location_are_required() -> None:
 def test_one_selected_matrix_preserves_evidence_and_cannot_add_environments() -> None:
     """Admit only the selected baseline row with fail-fast disabled."""
     job = _job("docs.yml")
-    job["strategy"] = {"fail-fast": False, "matrix": {"python-version": ["3.13.16"]}}
+    job["strategy"] = {"fail-fast": False, "matrix": {"python-version": ["3.15.2"]}}
     assert check_job_policy(".github/workflows/docs.yml", job, aggregate=False) == []
-    job["strategy"] = {"fail-fast": False, "matrix": {"python-version": ["3.13.16", "3.14"]}}
+    job["strategy"] = {"fail-fast": False, "matrix": {"python-version": ["3.15.2", "3.14"]}}
     assert "matrix_not_selected" in {
         x.code for x in check_job_policy(".github/workflows/docs.yml", job, aggregate=False)
     }

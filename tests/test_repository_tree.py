@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -111,3 +112,13 @@ def test_invalid_name_and_nonregular_source_are_refused(candidate: Path) -> None
 def test_invalid_root_is_not_traversed() -> None:
     """Reject NUL before listing a repository."""
     assert inspect_repository_tree(Path("bad\0root"))[0].exit_code == 4
+
+
+def test_only_the_active_environment_link_is_accepted(candidate: Path) -> None:
+    """Reject substitute tooling directories and exclude the active environment."""
+    link = candidate / ".venv"
+    link.symlink_to(sys.prefix, target_is_directory=True)
+    assert inspect_repository_tree(candidate) == ()
+    link.unlink()
+    link.symlink_to(candidate, target_is_directory=True)
+    assert "source_link_refused" in {item.code for item in inspect_repository_tree(candidate)}

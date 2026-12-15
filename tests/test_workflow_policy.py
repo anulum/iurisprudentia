@@ -51,7 +51,7 @@ def _api(root: Path, expected: int) -> list[object]:
     assert report.exit_code == expected, report.as_dict()
     document = report.as_dict()
     assert document["gate"] == "workflow_policy"
-    assert document["scope"] == "local_scaffold"
+    assert document["scope"] == "public_repository"
     assert document["status"] == {0: "pass", 2: "refused", 3: "unavailable"}[expected]
     assert str(root) not in json.dumps(document)
     assert "executed" not in document and "qualified" not in document

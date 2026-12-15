@@ -22,13 +22,14 @@ from typing import TextIO, TypedDict, cast
 
 from bootstrap_native_tools import bootstrap_native_tools
 
-PROVENANCE_SHA256 = "cffa12bf0553eaf203671c44250ead00b77914f01d9c818826941172eb3fc6c5"
+PROVENANCE_SHA256 = "1e417c3620deac72673d7277003742f6c74d3b95cf13fcef7fc109efd4f0000b"
 MAX_INPUT_BYTES = 2_097_152
 
 
 class _Selection(TypedDict):
     file_sha256: dict[str, str]
     installed_metadata_sha256: dict[str, str]
+    shared_metadata_sha256: str
     console_scripts: list[str]
 
 
@@ -104,6 +105,7 @@ def _installed(selection: _Selection) -> list[DependencyIssue]:
     site = Path(sysconfig.get_path("purelib"))
     expected = selection["installed_metadata_sha256"]
     directories = {Path(name).parts[0] for name in expected}
+    additional: dict[str, str] = {}
     try:
         seen = 0
         for entry in site.iterdir():
@@ -115,11 +117,16 @@ def _installed(selection: _Selection) -> list[DependencyIssue]:
                 break
             if entry.name.endswith((".dist-info", ".egg-info")):
                 if entry.name not in directories:
-                    reasons.append(
-                        DependencyIssue("installed_environment", "unselected_distribution")
+                    relative = entry.name + "/METADATA"
+                    raw = _read(site, relative)
+                    additional[relative] = (
+                        hashlib.sha256(raw).hexdigest() if isinstance(raw, bytes) else "invalid"
                     )
     except OSError:
         reasons.append(DependencyIssue("installed_environment", "site_unavailable", 3))
+    aggregate = hashlib.sha256(json.dumps(additional, sort_keys=True).encode()).hexdigest()
+    if aggregate not in {hashlib.sha256(b"{}").hexdigest(), selection["shared_metadata_sha256"]}:
+        reasons.append(DependencyIssue("installed_environment", "unselected_distribution"))
     for name, digest in expected.items():
         data = _read(site, name)
         if isinstance(data, DependencyIssue):
@@ -165,7 +172,7 @@ def validate_dependency_alignment(root: Path) -> DependencyReport:
         return DependencyReport((DependencyIssue("invocation", "invalid_repository_root", 4),))
     root = Path(os.path.abspath(root))
     reasons: list[DependencyIssue] = []
-    if sys.version_info != (3, 13, 16, "final", 0):
+    if sys.version_info != (3, 15, 2, "final", 0):
         reasons.append(DependencyIssue("tooling_python", "interpreter_not_selected", 3))
     if sys.prefix == sys.base_prefix:
         reasons.append(DependencyIssue("installed_environment", "virtual_environment_required", 3))

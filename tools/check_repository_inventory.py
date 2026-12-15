@@ -117,7 +117,7 @@ def inventory_operation(
     raw = inputs["repository-domain.json"]
     expected: dict[str, object] = {
         "repository_name": REPOSITORY_NAME,
-        "lifecycle": "local_scaffold",
+        "lifecycle": "public_repository",
         "evidence_maturity": "architecture_only",
         "capabilities": [],
         "claims": [],

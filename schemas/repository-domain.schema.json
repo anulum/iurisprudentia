@@ -18,7 +18,7 @@
       "const": "architecture_only"
     },
     "lifecycle": {
-      "const": "local_scaffold"
+      "const": "public_repository"
     },
     "owner_group": {
       "const": "AGENTIC-COORDINATION-ASSURANCE-AND-CONTINUITY-SYSTEMS"
@@ -45,16 +45,16 @@
       "additionalProperties": false,
       "properties": {
         "actual_version": {
-          "const": "3.13.16"
+          "const": "3.15.2"
         },
         "design_baseline": {
-          "const": "3.13"
+          "const": "3.15"
         },
         "development_lock_sha256": {
-          "const": "64d034a90830c48bc50f6270a90701a1236aae9e28f40e802efe987f2fec6c45"
+          "const": "17a35bd281976a15ed9336e7850c4fb7abe849d2a1c155ebb74eb8d0f8d58d84"
         },
         "supported_range": {
-          "const": ">=3.13.16,<3.14"
+          "const": ">=3.15.2,<3.16"
         }
       },
       "required": [

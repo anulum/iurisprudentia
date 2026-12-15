@@ -80,7 +80,7 @@ def _report(result: subprocess.CompletedProcess[str], exit_code: int) -> dict[st
     report: dict[str, object] = json.loads(result.stdout)
     assert set(report) == {"gate", "scope", "status", "reasons"}
     assert report["gate"] == "repository_metadata"
-    assert report["scope"] == "local_scaffold"
+    assert report["scope"] == "public_repository"
     assert report["status"] == {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[exit_code]
     return report
 

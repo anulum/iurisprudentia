@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import stat
+import sys
 from pathlib import Path
 
 from repository_policy import (
@@ -84,6 +85,13 @@ def inspect_repository_tree(root: Path) -> tuple[InventoryIssue, ...]:
                     continue
                 mode = path.lstat().st_mode
                 if stat.S_ISLNK(mode):
+                    # The ignored tooling link may point only to this active virtual environment.
+                    if (
+                        name == ".venv"
+                        and sys.prefix != sys.base_prefix
+                        and path.resolve(strict=True) == Path(sys.prefix).resolve(strict=True)
+                    ):
+                        continue
                     reasons.append(InventoryIssue(name, "source_link_refused"))
                 elif path.name in FORBIDDEN_NAMES or path.name.startswith(".env"):
                     reasons.append(InventoryIssue(name, "forbidden_actual_state"))

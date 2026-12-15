@@ -54,7 +54,7 @@ def _api(root: Path, expected: int) -> list[object]:
     document = result.as_dict()
     assert set(document) == {"gate", "scope", "status", "reasons"}
     assert document["gate"] == "source_provenance"
-    assert document["scope"] == "local_scaffold"
+    assert document["scope"] == "public_repository"
     assert document["status"] == {0: "pass", 2: "refused", 3: "unavailable"}[expected]
     reasons = document["reasons"]
     assert isinstance(reasons, list)

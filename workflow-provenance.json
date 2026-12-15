@@ -8,27 +8,20 @@
   },
   "complete_pipeline_wiring_qualified": false,
   "hosted_run_qualified": false,
-  "lifecycle": "local_scaffold",
-  "local_python_source_observation": {
-    "bytes": 3333232,
-    "selected_linux_x86_64_sha256": "ffcb50e716789d1a6e1db5e745d4d194ac8ed9b015ccf5eabcaccb179a25e4a8",
-    "selected_python": "3.13.16",
-    "sha256": "264e857a56e5f057f313c5ca49714706ab06142941ffd90cca1062c678d3288a",
-    "source": "https://github.com/astral-sh/uv/blob/0.12.22/crates/uv-python/download-metadata.json"
-  },
+  "lifecycle": "public_repository",
   "python_manifest": {
-    "bytes": 3476560,
-    "selected_linux_x86_64_sha256": "d0080766b6b74aeb81e1949ef0d9a20e6c17f7b160fb295a69b936ccb17660be",
-    "selected_python": "3.13.16",
-    "sha256": "8944c7c672f6b2cab3d03305a06daec71babe491cd77ec4c0bbf4a0f6d286c18",
-    "source": "https://github.com/astral-sh/uv/blob/7456b60bc6bc348e13e06e3691bf08e78d3aef54/crates/uv-python-managed/download-metadata.json"
+    "bytes": 3841164,
+    "selected_linux_x86_64_sha256": "ad23d1b73fac26440b0306ae06911031344c49a90ec19716c8362e7fa40cae43",
+    "selected_python": "3.15.2",
+    "sha256": "f88d6608699d7cd57133edfbfcf6280c4c11cba5da3dfbdcb924918c94d0dc04",
+    "source": "https://github.com/astral-sh/uv/blob/3d97a6aad5ad989c1b4fc89406d54f0dce370b72/crates/uv-python-managed/download-metadata.json"
   },
   "repository_name": "IURISPRUDENTIA",
   "residuals": [
     "Hosted ubuntu-24.04 image and runner service are maintained externally; no hosted run is qualified.",
     "Official setup-uv action uses service/cache resolution; exact release checksum and package locks remain mandatory.",
     "CodeQL and Scorecard service settings and real hosted executions remain unqualified.",
-    "Local CPython 3.13.16 uses the separately recorded original source observation. Updated uv selects a newer standalone build of that same version for a fresh bootstrap; neither runtime byte equivalence nor hosted execution is qualified."
+    "Local CPython 3.15.2 was observed at runtime. Hosted interpreter byte equivalence has not been established."
   ],
   "scope": "workflow-source-selection",
   "scorecard_image": {
@@ -121,25 +114,25 @@
       "source_url": "https://github.com/actions/dependency-review-action/tree/bbc44d14a204704ccc493733616cd1e93a0321ec"
     },
     {
-      "repo": "step-security/harden-runner",
-      "selected_tag": "v2.24.0",
-      "commit": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+      "action_bytes": 4051,
       "action_path": "action.yml",
       "action_sha256": "cb34e89731ca610095cc85754e61531a7117e1c6cb783291bcec0c8848e6ac61",
+      "commit": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
       "licence": {
+        "bytes": 11357,
         "path": "LICENSE",
-        "spdx_id": "Apache-2.0",
         "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-        "bytes": 11357
+        "spdx_id": "Apache-2.0"
       },
-      "source_url": "https://github.com/step-security/harden-runner/tree/a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
-      "action_bytes": 4051
+      "repo": "step-security/harden-runner",
+      "selected_tag": "v2.24.0",
+      "source_url": "https://github.com/step-security/harden-runner/tree/a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
     }
   ],
   "uv_archive": {
-    "bytes": 16653835,
-    "github_release_digest": "sha256:2b428396f12572d4429cf210ca234dd599a33b3af0958a4d5ed569d63e3f344f",
-    "version": "0.13.4"
+    "bytes": 16855069,
+    "github_release_digest": "sha256:5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91",
+    "version": "0.13.8"
   },
   "workflow_definitions_prepared": true
 }

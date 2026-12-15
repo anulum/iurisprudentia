@@ -40,7 +40,7 @@ class PreflightReport:
         """Return the infrastructure scope with no domain or hosted acceptance."""
         return {
             "gate": "preflight",
-            "scope": "local_scaffold",
+            "scope": "public_repository",
             "status": {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code],
             "checks": [x.as_dict() for x in self.checks],
         }

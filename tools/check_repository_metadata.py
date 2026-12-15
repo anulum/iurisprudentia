@@ -20,7 +20,7 @@ from typing import NoReturn, TextIO
 REPOSITORY_NAME = "IURISPRUDENTIA"
 PROFILE_SHA256 = "46c023fb128c6844e11ff0af16e9ce551c4dd336f6800cd620b7315cc6fe66bc"
 STANDARD_SHA256 = "859a09e46c8c34812bd10d2ebcd48b6315c00b3a634cec1d023c7c38db3af0e4"
-LOCK_SHA256 = "64d034a90830c48bc50f6270a90701a1236aae9e28f40e802efe987f2fec6c45"
+LOCK_SHA256 = "17a35bd281976a15ed9336e7850c4fb7abe849d2a1c155ebb74eb8d0f8d58d84"
 MAX_INPUT_BYTES = 1_048_576
 #: The seven record schemas this repository plans to own and byte-host, in contract order.
 PLANNED_OWNED_SCHEMA_IDS = (
@@ -81,7 +81,7 @@ class Report:
         status = {0: "pass", 2: "refused", 3: "unavailable", 4: "invalid"}[self.exit_code]
         return {
             "gate": "repository_metadata",
-            "scope": "local_scaffold",
+            "scope": "public_repository",
             "status": status,
             "reasons": [{"path": issue.path, "code": issue.code} for issue in self.reasons],
         }
@@ -108,15 +108,15 @@ def repository_schema() -> dict[str, object]:
         "standard_sha256": {"const": STANDARD_SHA256},
     }
     python = {
-        "actual_version": {"const": "3.13.16"},
-        "design_baseline": {"const": "3.13"},
-        "supported_range": {"const": ">=3.13.16,<3.14"},
+        "actual_version": {"const": "3.15.2"},
+        "design_baseline": {"const": "3.15"},
+        "supported_range": {"const": ">=3.15.2,<3.16"},
         "development_lock_sha256": {"const": LOCK_SHA256},
     }
     properties = {
         "repository_name": {"const": REPOSITORY_NAME},
         "owner_group": {"const": "AGENTIC-COORDINATION-ASSURANCE-AND-CONTINUITY-SYSTEMS"},
-        "lifecycle": {"const": "local_scaffold"},
+        "lifecycle": {"const": "public_repository"},
         "evidence_maturity": {"const": "architecture_only"},
         "capabilities": empty,
         "claims": empty,
@@ -151,7 +151,7 @@ def _selected_metadata() -> dict[str, object]:
     return {
         "repository_name": REPOSITORY_NAME,
         "owner_group": "AGENTIC-COORDINATION-ASSURANCE-AND-CONTINUITY-SYSTEMS",
-        "lifecycle": "local_scaffold",
+        "lifecycle": "public_repository",
         "evidence_maturity": "architecture_only",
         "capabilities": [],
         "claims": [],
@@ -165,9 +165,9 @@ def _selected_metadata() -> dict[str, object]:
             "standard_sha256": STANDARD_SHA256,
         },
         "tooling_python": {
-            "actual_version": "3.13.16",
-            "design_baseline": "3.13",
-            "supported_range": ">=3.13.16,<3.14",
+            "actual_version": "3.15.2",
+            "design_baseline": "3.15",
+            "supported_range": ">=3.15.2,<3.16",
             "development_lock_sha256": LOCK_SHA256,
         },
     }
@@ -229,7 +229,7 @@ def validate_repository_metadata(root: Path) -> Report:
     except ValueError:
         return Report((Issue("invocation", "invalid_root", 4),))
     reasons: list[Issue] = []
-    if sys.version_info != (3, 13, 16, "final", 0):
+    if sys.version_info != (3, 15, 2, "final", 0):
         reasons.append(Issue("tooling_python", "interpreter_not_selected", 3))
     schema = _read(root, "schemas/repository-domain.schema.json", 4)
     if isinstance(schema, Issue):

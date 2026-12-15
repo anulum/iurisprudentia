@@ -159,7 +159,8 @@ def test_actual_reinstalled_graph_passes_the_public_command(
 def test_source_receipt_matches_actual_metadata_and_each_package_lock_block() -> None:
     """Check licences, raw dependencies and archive membership using independent metadata APIs."""
     installed = {canonicalize_name(d.metadata["Name"]): d for d in distributions()}
-    assert len(installed) == len(RECEIPT["packages"]) == 104
+    assert len(RECEIPT["packages"]) == 104
+    assert {r["name"] for r in RECEIPT["packages"]} <= installed.keys()
     direct = {
         canonicalize_name(Requirement(line).name)
         for line in (SOURCE / "requirements-dev.in").read_text().splitlines()
@@ -263,7 +264,7 @@ def test_actual_installed_metadata_changes_refuse(
     candidate: Path, isolated_environment: Path, mutation: str, expected: int
 ) -> None:
     """Change only disposable copied metadata in a real separately installed environment."""
-    site = isolated_environment / "lib/python3.13/site-packages"
+    site = isolated_environment / "lib/python3.15/site-packages"
     name = "packaging-26.3.dist-info/METADATA"
     path = site / name
     original = path.read_bytes()
@@ -274,7 +275,7 @@ def test_actual_installed_metadata_changes_refuse(
         elif mutation == "directory":
             path.mkdir()
         elif mutation == "linked":
-            path.symlink_to(SOURCE / ".venv/lib/python3.13/site-packages" / name)
+            path.symlink_to(SOURCE / ".venv/lib/python3.15/site-packages" / name)
         elif mutation == "long":
             path.write_bytes(b"x" * 2_097_153)
         actual = _invoke(candidate, "--json", python=isolated_environment / "bin/python")
@@ -292,13 +293,22 @@ def test_unselected_distribution_is_refused_without_echoing_its_name(
     candidate: Path, isolated_environment: Path
 ) -> None:
     """Detect extra installed metadata without publishing its supplied directory name."""
-    path = isolated_environment / "lib/python3.13/site-packages/RECEIVED_TEXT.dist-info"
+    path = isolated_environment / "lib/python3.15/site-packages/RECEIVED_TEXT.dist-info"
     path.mkdir()
     try:
         actual = _invoke(candidate, "--json", python=isolated_environment / "bin/python")
         assert actual.returncode == 2
         assert "unselected_distribution" in actual.stdout
         assert "RECEIVED_TEXT" not in actual.stdout + actual.stderr
+        metadata = path / "METADATA"
+        metadata.write_text("Name: unexpected\nVersion: 1.0\n")
+        try:
+            actual = _invoke(candidate, "--json", python=isolated_environment / "bin/python")
+            assert actual.returncode == 2
+            assert "unselected_distribution" in actual.stdout
+            assert "RECEIVED_TEXT" not in actual.stdout + actual.stderr
+        finally:
+            metadata.unlink()
     finally:
         path.rmdir()
 
@@ -341,8 +351,8 @@ def test_wrong_actual_interpreter_refuses(candidate: Path) -> None:
 
 def test_selected_base_interpreter_requires_a_virtual_environment(candidate: Path) -> None:
     """Refuse a genuine supported interpreter running outside a virtual environment."""
-    executable = Path(sys.base_prefix) / "bin/python3.13"
-    environment = dict(os.environ, PYTHONPATH=str(SOURCE / ".venv/lib/python3.13/site-packages"))
+    executable = Path(sys.base_prefix) / "bin/python3.15"
+    environment = dict(os.environ, PYTHONPATH=str(SOURCE / ".venv/lib/python3.15/site-packages"))
     environment.pop("VIRTUAL_ENV", None)
     actual = subprocess.run(
         [
@@ -409,7 +419,7 @@ def test_installed_directory_population_is_bounded(
     candidate: Path, isolated_environment: Path
 ) -> None:
     """Refuse an oversized real site directory instead of scanning indefinitely."""
-    site = isolated_environment / "lib/python3.13/site-packages"
+    site = isolated_environment / "lib/python3.15/site-packages"
     created = [site / f"selected-limit-fixture-{i}" for i in range(4097)]
     try:
         for path in created:
@@ -426,7 +436,7 @@ def test_missing_actual_installed_directory_is_unavailable(
     candidate: Path, isolated_environment: Path, tmp_path: Path
 ) -> None:
     """Run the public API after loading it and removing only the owned metadata location."""
-    site = isolated_environment / "lib/python3.13/site-packages"
+    site = isolated_environment / "lib/python3.15/site-packages"
     driver = tmp_path / "missing_site.py"
     driver.write_text(
         "import json,sys\nfrom pathlib import Path\n"

@@ -60,8 +60,8 @@ def test_actual_branch_remote_index_and_ignore_failures_are_retained(candidate: 
     )
     reasons = inspect_repository_git(candidate)
     assert {x.code for x in reasons} == {
-        "initial_branch_not_main",
-        "initial_remote_present",
+        "branch_not_main",
+        "unexpected_remote",
         "unapproved_tracked_path",
         "private_paths_not_ignored",
     }
@@ -90,3 +90,48 @@ def test_large_actual_index_output_is_refused(candidate: Path) -> None:
         (candidate / (str(number).zfill(5) + "x" * 245)).touch()
     _git(candidate, "add", "--all")
     assert inspect_repository_git(candidate)[0].code == "git_output_limit"
+
+
+def test_hosted_checkout_is_bound_to_origin_and_revision(
+    candidate: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Inspect real remote rewrites, additional URLs and detached event revisions."""
+    url = "https://github.com/anulum/iurisprudentia"
+    _git(candidate, "remote", "add", "origin", url)
+    assert inspect_repository_git(candidate) == ()
+    _git(candidate, "remote", "add", "mirror", url)
+    assert inspect_repository_git(candidate)[0].code == "unexpected_remote"
+    _git(candidate, "remote", "remove", "mirror")
+    _git(candidate, "remote", "set-url", "--push", "origin", "https://example.invalid/x")
+    assert inspect_repository_git(candidate)[0].code == "unexpected_remote"
+    _git(candidate, "config", "--unset-all", "remote.origin.pushurl")
+    _git(candidate, "remote", "set-url", "--add", "origin", url + ".git")
+    assert inspect_repository_git(candidate)[0].code == "unexpected_remote"
+    _git(candidate, "config", "--replace-all", "remote.origin.url", url)
+    _git(
+        candidate,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-qm",
+        "checkout fixture",
+    )
+    _git(candidate, "checkout", "--detach")
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=candidate, text=True).strip()
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "anulum/iurisprudentia")
+    monkeypatch.setenv("GITHUB_SHA", sha)
+    assert inspect_repository_git(candidate) == ()
+    for key, value in (
+        ("GITHUB_ACTIONS", "false"),
+        ("GITHUB_REPOSITORY", "other/iurisprudentia"),
+        ("GITHUB_SHA", "0" * 40),
+    ):
+        with monkeypatch.context() as changed:
+            changed.setenv(key, value)
+            assert inspect_repository_git(candidate)[0].code == "unverified_detached_head"
+    _git(candidate, "remote", "remove", "origin")
+    assert inspect_repository_git(candidate)[0].code == "unverified_detached_head"

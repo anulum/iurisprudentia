@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from command_runner import ChildUnavailableError, run_child
@@ -24,7 +25,7 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
     Parameters
     ----------
     root : pathlib.Path
-        Caller-selected initial scaffold, requiring actual local main and no remotes.
+        Checkout of main or the exact detached revision selected by hosted CI.
 
     Returns
     -------
@@ -44,13 +45,14 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
     reasons: list[InventoryIssue] = []
     commands: tuple[tuple[str, ...], ...] = (
         ("rev-parse", "--show-toplevel"),
-        ("symbolic-ref", "--short", "HEAD"),
+        ("branch", "--show-current"),
         ("remote",),
         ("ls-files", "--cached", "-z"),
         ("check-ignore", "--no-index", "-z", "--stdin"),
     )
+    queries = list(commands)
     outputs: list[str] = []
-    for arguments in commands:
+    for arguments in queries:
         try:
             returncode, raw = run_child(
                 ["/usr/bin/git", "--no-optional-locks", "-c", "core.fsmonitor=false", *arguments],
@@ -66,12 +68,36 @@ def inspect_repository_git(root: Path) -> tuple[InventoryIssue, ...]:
         if returncode != 0 and arguments[0] != "check-ignore":
             return (*reasons, InventoryIssue("git", "git_query_unavailable", 3))
         outputs.append(stdout)
+        if arguments[0] == "remote" and stdout == "origin\n":
+            queries.extend(
+                [
+                    ("remote", "get-url", "--all", "origin"),
+                    ("remote", "get-url", "--push", "--all", "origin"),
+                ]
+            )
+        if arguments[0] == "branch" and not stdout:
+            queries.append(("rev-parse", "--verify", "HEAD"))
     if outputs[0].rstrip("\n") != str(root):
         reasons.append(InventoryIssue("git", "not_repository_root"))
-    if outputs[1].rstrip("\n") != "main":
-        reasons.append(InventoryIssue("git", "initial_branch_not_main"))
+    if not outputs[1]:
+        revision = outputs[5].strip()
+        if (
+            outputs[2] != "origin\n"
+            or os.environ.get("GITHUB_ACTIONS") != "true"
+            or os.environ.get("GITHUB_REPOSITORY") != "anulum/iurisprudentia"
+            or os.environ.get("GITHUB_SHA") != revision
+        ):
+            reasons.append(InventoryIssue("git", "unverified_detached_head"))
+    elif outputs[1] != "main\n":
+        reasons.append(InventoryIssue("git", "branch_not_main"))
     if outputs[2]:
-        reasons.append(InventoryIssue("git", "initial_remote_present"))
+        allowed = {
+            "https://github.com/anulum/iurisprudentia\n",
+            "https://github.com/anulum/iurisprudentia.git\n",
+            "git@github.com:anulum/iurisprudentia.git\n",
+        }
+        if outputs[2] != "origin\n" or any(url not in allowed for url in outputs[-2:]):
+            reasons.append(InventoryIssue("git", "unexpected_remote"))
     for name in sorted(set(outputs[3].split("\0")) - {""}):
         if name not in PUBLIC_PATHS or any(
             name == item or name.startswith(item + "/") for item in EXCLUDED
