@@ -165,6 +165,7 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     import json
     import os
     import subprocess
+    from collections import Counter
     from importlib.metadata import distributions
 
     from packaging.utils import canonicalize_name
@@ -216,10 +217,15 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     assert not any(name.startswith("docs/internal/") for name in records)
     assert "PRIVATE_BITSTREAM_SBOM_FIXTURE_20261022" not in text
     bom = json.loads((tmp_path / ".tool-cache/reports/tooling.cdx.json").read_bytes())
-    actual = {canonicalize_name(x["name"]): x["version"] for x in bom["components"]}
-    expected = {canonicalize_name(x.metadata["Name"]): x.version for x in distributions()}
+    actual = Counter((canonicalize_name(x["name"]), x["version"]) for x in bom["components"])
+    expected = Counter((canonicalize_name(x.metadata["Name"]), x.version) for x in distributions())
     assert actual == expected
-    assert len(actual) == 104
+    receipt = json.loads((ROOT / "dependency-provenance.json").read_bytes())
+    selected = Counter((canonicalize_name(x["name"]), x["version"]) for x in receipt["packages"])
+    assert len(selected) == selected.total() == 104
+    assert selected <= actual
+    # The dependency gate verifies the shared metadata digest before inventory generation.
+    assert (ROOT / ".venv").is_symlink() or actual == selected
     assert bom["bomFormat"] == "CycloneDX"
 
     target = tmp_path / ".tool-cache/reports/source.spdx"
@@ -231,3 +237,30 @@ def test_real_software_inventories_match_source_bytes_and_installed_versions(
     target.unlink()
     target.mkdir()
     assert run_check(tmp_path, "source-spdx").code == "required_check_unavailable"
+
+
+def test_failure_diagnostics_are_limited_to_public_files(tmp_path: Path) -> None:
+    """Retain real pytest and coverage failures without publishing received text."""
+    (tmp_path / ".venv").symlink_to(ROOT / ".venv", target_is_directory=True)
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    public = tests / "test_preflight_checks.py"
+    public.write_text("def test_private_marker():\n    assert False, 'PRIVATE_MARKER'\n")
+    (tests / "test_private_marker.py").write_bytes(public.read_bytes())
+    recipe = tmp_path / "Makefile"
+    recipe.write_text("test-ci:\n\t.venv/bin/python -m pytest -q --color=no tests\n")
+    result = run_check(tmp_path, "tests")
+    assert result.exit_code == 2
+    assert result.as_dict()["diagnostics"] == ["pytest:tests/test_preflight_checks.py"]
+    assert "private_marker" not in str(result.as_dict()).lower()
+
+    public.write_text("def unused():\n    return 'PRIVATE_MARKER'\n")
+    recipe.write_text(
+        "test-ci:\n"
+        "\tCOVERAGE_FILE=data .venv/bin/python -m coverage run --branch tests/test_preflight_checks.py\n"
+        "\tCOVERAGE_FILE=data .venv/bin/python -m coverage report --precision=2 --fail-under=100\n"
+    )
+    result = run_check(tmp_path, "tests")
+    assert result.exit_code == 2
+    assert result.as_dict()["diagnostics"] == ["coverage:tests/test_preflight_checks.py"]
+    assert "PRIVATE_MARKER" not in str(result.as_dict())

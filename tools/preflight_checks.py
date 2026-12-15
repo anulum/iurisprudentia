@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -148,6 +149,8 @@ class CheckResult:
         Fixed reason for the actual result.
     stdout_sha256 : str or None
         Actual bounded stdout digest, when the child completed.
+    diagnostics : tuple of str, optional
+        Advisory test failure categories restricted to the public inventory.
     """
 
     name: str
@@ -155,6 +158,7 @@ class CheckResult:
     exit_code: int
     code: str
     stdout_sha256: str | None = None
+    diagnostics: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         """Return a diagnostic check record, never its private log."""
@@ -164,7 +168,25 @@ class CheckResult:
             "exit_code": self.exit_code,
             "code": self.code,
             "stdout_sha256": self.stdout_sha256,
+            **({"diagnostics": list(self.diagnostics)} if self.diagnostics else {}),
         }
+
+
+def _test_diagnostics(raw: bytes) -> tuple[str, ...]:
+    """Map untrusted summaries to fixed public labels without echoing child text."""
+    labels: set[str] = set()
+    for line in raw.splitlines():
+        failure = re.match(rb"^(?:FAILED|ERROR) (tests/test_[a-z0-9_]+\.py)(?:::| |$)", line)
+        gap = re.match(
+            rb"^((?:tools|tests)/[a-z0-9_]+\.py) +\d+ +\d+ +\d+ +\d+ +\d{1,2}\.\d\d%",
+            line,
+        )
+        match = failure or gap
+        if match:
+            path = match[1].decode("ascii")
+            if path in PUBLIC_PATHS:
+                labels.add(("pytest:" if failure else "coverage:") + path)
+    return tuple(sorted(labels))
 
 
 def run_check(root: Path, name: str) -> CheckResult:
@@ -288,6 +310,7 @@ def run_check(root: Path, name: str) -> CheckResult:
         exit_code,
         "check_passed" if exit_code == 0 else "check_failed",
         digest,
+        _test_diagnostics(raw) if name == "tests" and exit_code else (),
     )
 
 
