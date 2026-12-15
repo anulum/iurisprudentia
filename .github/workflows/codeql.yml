@@ -46,7 +46,7 @@ jobs:
     - name: Prepare local cache directories
       run: mkdir -p .tool-cache/tmp .tool-cache/uv-cache .tool-cache/pre-commit .tool-cache/reports
     - name: Select the verified uv release
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       with:
         version: 0.13.8
         checksum: 5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91
